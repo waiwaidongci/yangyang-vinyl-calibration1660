@@ -23,6 +23,7 @@ QUEUE_FIELDS = {
     'scored_on': FIELDS['scored_on'], 'raw_score': FIELDS['raw_score'], 'probability': '校准概率',
     'outside_support': '超出训练分值范围', 'action': '交班处置', 'reason': '安排依据与操作',
 }
+HANDOFF_FIELDS = QUEUE_FIELDS
 
 
 def result_tables(queue, reliability, model, holdout):

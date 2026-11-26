@@ -17,10 +17,26 @@ SPEC = {
         {'key': 'reliability_bins', 'label': '可靠性分箱数', 'default': 5, 'min': 3, 'max': 12, 'step': 1},
         {'key': 'relisten_threshold', 'label': '优先返听概率阈值', 'default': 0.65, 'min': 0.05, 'max': 0.95, 'step': 0.01},
     ],
-    'modules': {'datasets': '去噪质控台账', 'runs': '保序校准运行', 'results': '可靠性与返听队列', 'reviews': '交班复核'},
+    'modules': {
+        'datasets': '去噪质控台账', 'runs': '保序校准运行', 'results': '可靠性与返听队列',
+        'reviews': '交班复核', 'consortium': '分馆共享校准',
+    },
     'limitation': '同一去噪版本及人工判定口径下使用。训练范围外的分数沿用端点概率，稀疏分箱需人工核对。',
     'dataset_name': '针澜唱片转录质控台账·2026 年 11 月',
     'recommendation': '按返听顺序定位唱片盘面和起止秒，对照原转录与去噪版，记录结论供下次校准。',
+    'consortium': {
+        'summary': '各分馆只交确认截止日前按原始分的样本数与返听数，片段留在馆内；合并计数拟合的保序曲线与汇齐全部片段直接拟合完全一致。',
+        'submission': '按原始分提交 samples 与 relistens，可带 cutoff_on 回执本批截止日；同馆同批重试不重复计数，改数须另开一批。',
+        'activation': '新批参与分馆全部提交且拟合成功后一次性切换生效曲线；批次编号更早的旧批晚到只记为 superseded，不会把曲线换回去。',
+        'handoff': '交班按创建时的生效曲线和阈值打分并冻结快照，之后曲线切换不影响已交班结果。',
+        'endpoints': [
+            'POST /api/calibration-batches', 'GET /api/calibration-batches',
+            'GET /api/calibration-batches/{id}', 'POST /api/calibration-batches/{id}/submissions',
+            'POST /api/calibration-batches/{id}/finalize', 'GET /api/calibration-batches/active-curve',
+            'POST /api/calibration-batches/handoffs', 'GET /api/calibration-batches/handoffs',
+            'GET /api/calibration-batches/handoffs/{id}', 'GET /api/calibration-batches/handoffs/{id}/export',
+        ],
+    },
 }
 
 

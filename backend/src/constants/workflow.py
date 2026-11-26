@@ -15,3 +15,10 @@ class RunStatus(StrEnum):
 class Decision(StrEnum):
     APPROVED = 'approved'
     REJECTED = 'rejected'
+
+
+class BatchStatus(StrEnum):
+    COLLECTING = 'collecting'
+    ACTIVE = 'active'
+    FAILED = 'failed'
+    SUPERSEDED = 'superseded'

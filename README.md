@@ -25,6 +25,17 @@ API 默认监听 `127.0.0.1:19349`。接口文档在 `/api/docs`，机器可读�
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
 
+## 分馆共享校准曲线
+
+分馆不集中片段原件，只按原始风险分提交确认截止日前的「样本数 / 返听数」聚合计数，由平台合并拟合同一条保序曲线。合并计数拟合与汇齐片段逐条拟合结果完全一致。
+
+1. `POST /api/calibration-batches` 建批，提交 `label`、`cutoff_on`（确认截止日）与 `branches`（参与分馆）。
+2. `POST /api/calibration-batches/{id}/submissions` 由各分馆提交 `branch` 与 `counts`，例如 `{"0.24": {"samples": 10, "relistens": 2}}`；可选 `cutoff_on` 回执截止日。同馆同数重试返回 `replayed: true`，不重复计数；改数须另开一批。
+3. 全部到齐后自动拟合并在同一事务内切换生效曲线；若中途中断，`POST /api/calibration-batches/{id}/finalize` 可续跑。旧批晚到只记 `superseded`，不会把曲线换回去。
+4. `GET /api/calibration-batches/active-curve` 查看生效曲线。`POST /api/calibration-batches/handoffs` 用生效曲线为待判片段打分并冻结队列，`GET .../handoffs/{id}/export` 导出 CSV；已交班结果不随后续切换改变。
+
+本地验证可运行 `cd backend && PYTHONPATH=. python3 -m pytest tests -q`。
+
 ## 代码与配置
 
 - `backend/src/domain` 实现数据规范、模拟样本和业务算法。
